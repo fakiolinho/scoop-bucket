@@ -45,14 +45,41 @@ jobs:
           git commit -am "pq-doctor $VERSION"
           git push
 
-  test:
+  validate:
     needs: update
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Every manifest matches Scoop's schema
+        run: |
+          curl -sSfL -o schema.json https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json
+          python3 -m pip install --quiet jsonschema
+          python3 - <<'PYEOF'
+          import glob, json, sys, jsonschema
+          schema = json.load(open("schema.json"))
+          bad = 0
+          for path in sorted(glob.glob("bucket/*.json")):
+              errors = list(jsonschema.Draft7Validator(schema).iter_errors(json.load(open(path))))
+              for e in errors:
+                  print(f"{path}: {'/'.join(map(str, e.path))}: {e.message}")
+              bad += bool(errors)
+              print(f"{path}: {'invalid' if errors else 'valid'}")
+          sys.exit(bad)
+          PYEOF
+
+  test:
+    needs: validate
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
       - name: Install Scoop
         shell: pwsh
         run: |
@@ -66,3 +93,10 @@ jobs:
           pq-doctor --version
           pq-doctor probe cloudflare.com --brief
           scoop info pq-doctor
+      # Scoop's own check that checkver/autoupdate can find the latest release.
+      - name: checkver
+        shell: pwsh
+        run: |
+          $out = & "$env:USERPROFILE\scoop\apps\scoop\current\bin\checkver.ps1" -App pq-doctor -Dir bucket *>&1 | Out-String
+          $out
+          if ($out -notmatch 'pq-doctor: \d+\.\d+\.\d+') { throw "checkver couldn't read a version" }

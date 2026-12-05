@@ -1,16 +1,65 @@
 # fakiolinho/scoop-bucket
 
-[Scoop](https://scoop.sh) manifests for [pq-doctor](https://github.com/fakiolinho/pq-doctor) and other tools.
+[![Update manifests](https://github.com/fakiolinho/scoop-bucket/actions/workflows/update.yml/badge.svg)](https://github.com/fakiolinho/scoop-bucket/actions/workflows/update.yml)
 
-```powershell
-scoop bucket add fakiolinho https://github.com/fakiolinho/scoop-bucket
-scoop install fakiolinho/pq-doctor
-```
-
-Upgrade with `scoop update; scoop update pq-doctor`. Works on Windows x64 and ARM64.
+[Scoop](https://scoop.sh) manifests for [pq-doctor](https://github.com/fakiolinho/pq-doctor) and other tools. Windows x64 and ARM64.
 
 | Manifest | What it is |
 |---|---|
 | [`pq-doctor`](bucket/pq-doctor.json) | Post-quantum readiness audit: TLS, SSH, outbound runtimes, databases, Windows Schannel, IIS and RDP, with a fix plan for every layer that is still classical. [Docs](https://fakiolinho.github.io/pq-doctor/) |
 
-Manifests install the checksummed archives from each project's GitHub Releases. They are regenerated automatically after every release by [`update.yml`](.github/workflows/update.yml), which also installs each one with Scoop on Windows x64 and ARM64.
+## Install
+
+Don't have Scoop yet? Install it first (no admin needed):
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+irm get.scoop.sh | iex
+```
+
+Then add this bucket and install:
+
+```powershell
+scoop bucket add fakiolinho https://github.com/fakiolinho/scoop-bucket
+scoop install fakiolinho/pq-doctor
+pq-doctor --version
+```
+
+## Use
+
+```powershell
+pq-doctor            # audit this machine: Schannel, IIS, RDP, PowerShell, runtimes, ...
+pq-doctor heal       # the fix plan for every row that isn't post-quantum
+pq-doctor probe example.com
+```
+
+What each Windows row means: the [host audit guide](https://fakiolinho.github.io/pq-doctor/guides/host-audit/) and the [findings glossary](https://fakiolinho.github.io/pq-doctor/reference/findings/#schannel).
+
+## Upgrade, pin, remove
+
+```powershell
+scoop update                    # refresh buckets
+scoop update pq-doctor          # upgrade to the latest release
+scoop install pq-doctor@0.6.0   # a specific version (built from that release's checksums)
+scoop hold pq-doctor            # stay on the current version
+scoop uninstall pq-doctor
+```
+
+## How this bucket stays current and safe
+
+- **Versions**: there are no bucket releases to track. Each manifest names one pq-doctor version, and the bucket follows pq-doctor's [GitHub Releases](https://github.com/fakiolinho/pq-doctor/releases).
+- **Updates**: [`update.yml`](.github/workflows/update.yml) runs every 4 hours (and on demand). It regenerates the manifest from the latest release's `SHA256SUMS`, so it only ever points at checksummed archives, and commits when something changed.
+- **Checks on every update**: the manifest is validated against [Scoop's schema](https://github.com/ScoopInstaller/Scoop/blob/master/schema.json), then installed with Scoop and run on Windows x64 and ARM64, and Scoop's `checkver` confirms the auto-update rules still find new releases.
+- **Verify a download yourself**: every release archive has build provenance; see [Verify a download](https://fakiolinho.github.io/pq-doctor/getting-started/verify/).
+
+## Other ways to install pq-doctor
+
+`install.ps1` for Windows, Homebrew, `cargo`, `.deb`/`.rpm`, and a container image: see [Installation](https://fakiolinho.github.io/pq-doctor/getting-started/installation/).
+
+## Issues
+
+Problems with pq-doctor itself go to [pq-doctor's issues](https://github.com/fakiolinho/pq-doctor/issues/new/choose). Problems with this bucket (a manifest, an install that fails) go to [this repository's issues](https://github.com/fakiolinho/scoop-bucket/issues).
+
+## License
+
+MIT, see [LICENSE](LICENSE).

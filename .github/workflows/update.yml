@@ -1,0 +1,68 @@
+# Keeps bucket/pq-doctor.json on the latest pq-doctor release, then installs
+# it with Scoop on Windows to prove it works. Runs every few hours and on
+# demand; uses only this repository's own token.
+name: Update manifests
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (default: latest)"
+        required: false
+  push:
+    branches: [main]
+    paths: ["bucket/**", "scripts/**", ".github/workflows/update.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Regenerate pq-doctor
+        id: gen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: echo "version=$(python3 scripts/update_pq_doctor.py ${TAG:+"$TAG"})" >> "$GITHUB_OUTPUT"
+      - name: Commit if changed
+        env:
+          VERSION: ${{ steps.gen.outputs.version }}
+        run: |
+          if git diff --quiet; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "pq-doctor $VERSION"
+          git push
+
+  test:
+    needs: update
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+          "$env:USERPROFILE\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Install pq-doctor from this bucket and run it
+        shell: pwsh
+        run: |
+          scoop bucket add fakiolinho https://github.com/${{ github.repository }}
+          scoop install fakiolinho/pq-doctor
+          pq-doctor --version
+          pq-doctor probe cloudflare.com --brief
+          scoop info pq-doctor

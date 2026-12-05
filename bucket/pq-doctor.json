@@ -1,0 +1,33 @@
+{
+    "version": "0.6.0",
+    "description": "Post-quantum readiness audit: TLS, SSH, outbound runtimes, databases, Windows Schannel and more, with a fix plan for every layer that is still classical.",
+    "homepage": "https://fakiolinho.github.io/pq-doctor/",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/fakiolinho/pq-doctor/releases/download/v0.6.0/pq-doctor-x86_64-pc-windows-msvc.zip",
+            "hash": "341c9c8069d542d56239582a2a9ffefdc2b636abf11fd27ae291c549c1c2e5b1"
+        },
+        "arm64": {
+            "url": "https://github.com/fakiolinho/pq-doctor/releases/download/v0.6.0/pq-doctor-aarch64-pc-windows-msvc.zip",
+            "hash": "101b787213dfdd2130e0ec376a74f258d89b5bc7cf133a0248fd42360b68a37f"
+        }
+    },
+    "bin": "pq-doctor.exe",
+    "checkver": {
+        "github": "https://github.com/fakiolinho/pq-doctor"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/fakiolinho/pq-doctor/releases/download/v$version/pq-doctor-x86_64-pc-windows-msvc.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/fakiolinho/pq-doctor/releases/download/v$version/pq-doctor-aarch64-pc-windows-msvc.zip"
+            }
+        },
+        "hash": {
+            "url": "https://github.com/fakiolinho/pq-doctor/releases/download/v$version/SHA256SUMS"
+        }
+    }
+}

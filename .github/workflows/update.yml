@@ -99,4 +99,4 @@ jobs:
         run: |
           $out = & "$env:USERPROFILE\scoop\apps\scoop\current\bin\checkver.ps1" -App pq-doctor -Dir bucket *>&1 | Out-String
           $out
-          if ($out -notmatch 'pq-doctor: \d+\.\d+\.\d+') { throw "checkver couldn't read a version" }
+          if ($out -notmatch 'pq-doctor:\s*\d+\.\d+\.\d+') { throw "checkver couldn't read a version" }

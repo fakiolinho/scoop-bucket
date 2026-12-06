@@ -1,0 +1,82 @@
+# Checks every change to a manifest before it lands: Scoop's schema, then a
+# real install from the changed manifest on Windows x64 and ARM64.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every manifest is valid JSON and matches Scoop's schema
+        run: |
+          curl -sSfL -o schema.json https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json
+          python3 -m pip install --quiet jsonschema
+          python3 - <<'PYEOF'
+          import glob, json, sys, jsonschema
+          schema = json.load(open("schema.json"))
+          bad = 0
+          for path in sorted(glob.glob("bucket/*.json")):
+              m = json.load(open(path))
+              errors = list(jsonschema.Draft7Validator(schema).iter_errors(m))
+              for e in errors:
+                  print(f"{path}: {'/'.join(map(str, e.path))}: {e.message}")
+              # Every download must be pinned by a SHA-256.
+              for arch, a in m.get("architecture", {}).items():
+                  if len(a.get("hash", "")) != 64:
+                      print(f"{path}: {arch} has no SHA-256 hash"); errors.append(arch)
+              bad += bool(errors)
+              print(f"{path}: {'invalid' if errors else 'valid'}")
+          sys.exit(bad)
+          PYEOF
+      - name: The updater script still runs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/update_pq_doctor.py
+          git diff --stat
+
+  install:
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+          "$env:USERPROFILE\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Install from this checkout's manifest and run it
+        shell: pwsh
+        run: |
+          scoop install .\bucket\pq-doctor.json
+          pq-doctor --version
+          pq-doctor probe cloudflare.com --brief
+          scoop uninstall pq-doctor
+      - name: checkver
+        shell: pwsh
+        run: |
+          $out = & "$env:USERPROFILE\scoop\apps\scoop\current\bin\checkver.ps1" -App pq-doctor -Dir bucket *>&1 | Out-String
+          $out
+          if ($out -notmatch 'pq-doctor:\s*\d+\.\d+\.\d+') { throw "checkver couldn't read a version" }
+
+  all-checks:
+    name: All checks passed
+    if: always()
+    needs: [validate, install]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          [ "${{ needs.validate.result }}" = success ] && [ "${{ needs.install.result }}" = success ]

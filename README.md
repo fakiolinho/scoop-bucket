@@ -1,6 +1,6 @@
 # fakiolinho/scoop-bucket
 
-[![Update manifests](https://github.com/fakiolinho/scoop-bucket/actions/workflows/update.yml/badge.svg)](https://github.com/fakiolinho/scoop-bucket/actions/workflows/update.yml)
+[![CI](https://github.com/fakiolinho/scoop-bucket/actions/workflows/ci.yml/badge.svg)](https://github.com/fakiolinho/scoop-bucket/actions/workflows/ci.yml) [![Update manifests](https://github.com/fakiolinho/scoop-bucket/actions/workflows/update.yml/badge.svg)](https://github.com/fakiolinho/scoop-bucket/actions/workflows/update.yml)
 
 [Scoop](https://scoop.sh) manifests for [pq-doctor](https://github.com/fakiolinho/pq-doctor) and other tools. Windows x64 and ARM64.
 
@@ -49,8 +49,22 @@ scoop uninstall pq-doctor
 
 - **Versions**: there are no bucket releases to track. Each manifest names one pq-doctor version, and the bucket follows pq-doctor's [GitHub Releases](https://github.com/fakiolinho/pq-doctor/releases).
 - **Updates**: [`update.yml`](.github/workflows/update.yml) runs every 4 hours (and on demand). It regenerates the manifest from the latest release's `SHA256SUMS`, so it only ever points at checksummed archives, and commits when something changed.
-- **Checks on every update**: the manifest is validated against [Scoop's schema](https://github.com/ScoopInstaller/Scoop/blob/master/schema.json), then installed with Scoop and run on Windows x64 and ARM64, and Scoop's `checkver` confirms the auto-update rules still find new releases.
+- **Checks on every update and every pull request** ([`ci.yml`](.github/workflows/ci.yml)): each manifest is validated against [Scoop's schema](https://github.com/ScoopInstaller/Scoop/blob/master/schema.json) and must pin every download with a SHA-256, then it's installed with Scoop and run on Windows x64 and ARM64, and Scoop's `checkver` confirms the auto-update rules still find new releases.
 - **Verify a download yourself**: every release archive has build provenance; see [Verify a download](https://fakiolinho.github.io/pq-doctor/getting-started/verify/).
+
+## GitLab, GitHub Enterprise, internal mirrors
+
+A Scoop bucket is just a git repository, so it works from any git server, not only github.com. Two things reach the internet:
+
+1. **The bucket itself** (`scoop bucket add` / `scoop update`). Mirror this repository to GitLab, Gitea, Bitbucket, GitHub Enterprise or an internal git server, and add that URL instead:
+
+    ```powershell
+    scoop bucket add fakiolinho https://git.example.internal/mirrors/scoop-bucket.git
+    ```
+
+2. **The download** in each manifest, which points at github.com releases. If your machines can't reach github.com, copy the release `.zip` files (and `SHA256SUMS`) to an internal file server and change the `url` fields in your mirror's copy of the manifest. Leave the `hash` fields as they are: Scoop checks the download against them, so the files are verified no matter where they come from.
+
+The automatic updates run on GitHub Actions in this repository. A mirror picks them up by syncing from it (most git servers can pull-mirror on a schedule).
 
 ## Other ways to install pq-doctor
 

@@ -11,9 +11,6 @@ on:
       tag:
         description: "Release tag (default: latest)"
         required: false
-  push:
-    branches: [main]
-    paths: ["bucket/**", "scripts/**", ".github/workflows/update.yml"]
 
 permissions:
   contents: write

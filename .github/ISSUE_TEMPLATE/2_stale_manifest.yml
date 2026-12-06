@@ -1,0 +1,28 @@
+name: Manifest is behind a release
+description: A new release is out but this bucket still installs the old version
+title: "[Stale] "
+labels: [bug]
+body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you open this
+      options:
+        - label: "The release has been out for more than 4 hours (the bucket updates every 4 hours)."
+          required: true
+        - label: "I ran `scoop update` and `scoop info <manifest>` still shows the old version."
+          required: true
+  - type: input
+    id: app
+    attributes:
+      label: Manifest
+      placeholder: pq-doctor
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: The release you expected
+      placeholder: https://github.com/fakiolinho/pq-doctor/releases/tag/v0.7.0
+    validations:
+      required: true

@@ -1,0 +1,53 @@
+name: Install or update problem
+description: "`scoop install` or `scoop update` fails, or installs the wrong thing"
+title: "[Install] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Problems with pq-doctor's own output belong in [pq-doctor's issues](https://github.com/fakiolinho/pq-doctor/issues/new/choose).
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you open this
+      options:
+        - label: "I searched [existing issues](https://github.com/fakiolinho/scoop-bucket/issues?q=is%3Aissue) and this isn't one of them."
+          required: true
+        - label: "I ran `scoop update` first, so the bucket is current."
+          required: true
+  - type: input
+    id: app
+    attributes:
+      label: Manifest
+      placeholder: pq-doctor
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and full output
+      description: "The scoop command you ran and everything it printed."
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: scoop
+    attributes:
+      label: Scoop version
+      description: "First lines of `scoop --version`."
+    validations:
+      required: true
+  - type: dropdown
+    id: arch
+    attributes:
+      label: Windows architecture
+      options: ["x64", "ARM64"]
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2 (build 26100.8524)"
+    validations:
+      required: true

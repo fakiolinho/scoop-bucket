@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A problem with pq-doctor itself (a verdict, a crash, a feature)
+    url: https://github.com/fakiolinho/pq-doctor/issues/new/choose
+    about: This bucket only installs pq-doctor. Report the tool's own problems there.
+  - name: Report a security problem
+    url: https://github.com/fakiolinho/pq-doctor/security/advisories/new
+    about: A tampered download or a manifest pointing somewhere it shouldn't. Please report privately.

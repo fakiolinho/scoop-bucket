@@ -1,16 +1,16 @@
 {
-    "version": "0.11.2",
+    "version": "0.12.0",
     "description": "Post-quantum readiness audit: TLS, SSH, outbound runtimes, databases, Windows Schannel and more, with a fix plan for every layer that is still classical.",
     "homepage": "https://fakiolinho.github.io/pq-doctor/",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/fakiolinho/pq-doctor/releases/download/v0.11.2/pq-doctor-x86_64-pc-windows-msvc.zip",
-            "hash": "e45bcb7fdfb855c7e1cbba443fd4bec00c7139726dffc934856403c7dcb9e65f"
+            "url": "https://github.com/fakiolinho/pq-doctor/releases/download/v0.12.0/pq-doctor-x86_64-pc-windows-msvc.zip",
+            "hash": "21cea89a8803a325e4b8e90b9d0be7295736250929cef669b515c63d5ae397d5"
         },
         "arm64": {
-            "url": "https://github.com/fakiolinho/pq-doctor/releases/download/v0.11.2/pq-doctor-aarch64-pc-windows-msvc.zip",
-            "hash": "4d634eadb4da94129a1c7a3e37b9313ccf7b988e0335f9a95fbb338aab2073a5"
+            "url": "https://github.com/fakiolinho/pq-doctor/releases/download/v0.12.0/pq-doctor-aarch64-pc-windows-msvc.zip",
+            "hash": "d613512e37ea4d3ee67bf8fa00904e02ac48fd1b6e220c1bd2ae61dafd8fdf04"
         }
     },
     "bin": "pq-doctor.exe",
